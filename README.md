@@ -10,7 +10,7 @@
 ### ▶️ [Testar no navegador](https://jjlosmak.github.io/Extractor_MAC/)
 <sub>Use seus próprios PDFs ou os de exemplo. Tudo é processado no seu navegador: nenhum arquivo é enviado.</sub>
 
-![PDF Extractor rodando no navegador, com o log e o relatório gerado](docs/demo.png)
+![PDF Extractor no navegador com menu lateral, extração dos PDFs de exemplo concluída e relatório gerado](docs/demo.png)
 
 ---
 
