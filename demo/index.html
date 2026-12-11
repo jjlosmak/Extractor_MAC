@@ -7,130 +7,214 @@
 <meta name="description" content="Extrai o texto de vários PDFs de uma vez, direto no navegador. Nenhum arquivo sai do seu computador.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --fundo: #0B1A33; --linha: #223A66; --texto: #E8EEFA; --suave: #93A6CA; --ordem: #3D8BFF; --caos: #FF8A3D;
-    --janela: #F3F4F7; --janela-ink: #1D2433; --janela-linha: #D5D9E2; --janela-suave: #5D6576;
-    --display: "Chakra Petch", "Segoe UI", sans-serif; --corpo: "IBM Plex Sans", "Segoe UI", sans-serif; --mono: "IBM Plex Mono", Consolas, monospace;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--fundo); color: var(--texto); font: 16px/1.55 var(--corpo); }
-  a { color: var(--ordem); }
-  :focus-visible { outline: 2px solid var(--ordem); outline-offset: 2px; }
-  .container { width: min(980px, 100% - 32px); margin: 0 auto; }
-  header { padding: 28px 0 8px; }
-  .volta { font-size: 14px; color: var(--suave); text-decoration: none; }
-  h1 { font: 700 clamp(28px, 4vw, 42px)/1.1 var(--display); margin: 10px 0 8px; }
-  .lead { color: var(--suave); max-width: 68ch; margin: 0; }
-  .privado { margin-top: 12px; font: 13px/1.4 var(--mono); color: var(--caos); }
+/* Identidade visual dos projetos (a mesma do Painel e da Carga Horária) */
+:root{--ink:#14233d;--paper:#f5f7fc;--card:#fff;--soft:#eef4ff;--line:#e1e8f3;--slate:#657b9a;--blue:#135fea;--blue-dark:#123f9c;--blue-soft:#eaf1ff;--green:#11865d;--green-soft:#e8f8f1;--red:#bc4257;--red-soft:#fff0f3;--amber:#a15c07;--amber-soft:#fff5e6;--code:#f3f6fb;--shadow:0 12px 32px rgba(13,43,97,.055);color-scheme:light}
+body[data-theme="dark"]{--ink:#e9f1ff;--paper:#0b1428;--card:#121f36;--soft:#1d3760;--line:#283953;--slate:#a5b7d2;--blue:#82b2ff;--blue-dark:#135fea;--blue-soft:#1d3760;--green:#a4f4d4;--green-soft:#153d35;--red:#ffc1c9;--red-soft:#4b2734;--amber:#ffd59a;--amber-soft:#3d2e16;--code:#0e1a2f;--shadow:0 12px 32px #0000001b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--blue)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #6ca6ff;outline-offset:3px}
+h1,h2,h3{letter-spacing:-.5px;margin:0}
+code,.mono{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace}
 
-  /* a janela do app, como ela é no Mac */
-  .janela { margin: 28px auto 20px; background: var(--janela); color: var(--janela-ink); border-radius: 12px; overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, .45); border: 1px solid #000; }
-  .barra { height: 34px; background: linear-gradient(#E9EAEE, #DCDDE2); border-bottom: 1px solid #C4C6CD; display: flex; align-items: center; gap: 8px; padding: 0 12px; position: relative; }
-  .barra i { width: 12px; height: 12px; border-radius: 50%; display: block; }
-  .barra i:nth-child(1) { background: #FF5F57; } .barra i:nth-child(2) { background: #FEBC2E; } .barra i:nth-child(3) { background: #28C840; }
-  .barra span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; color: #4A4F5C; pointer-events: none; }
-  .app { padding: 18px 20px 20px; }
-  .app h2 { font: 700 21px/1.2 var(--corpo); margin: 0 0 14px; }
-  fieldset { border: 1px solid var(--janela-linha); border-radius: 6px; margin: 0 0 12px; padding: 10px 12px 12px; }
-  legend { font-size: 13.5px; padding: 0 4px; color: var(--janela-suave); }
-  .linha { display: flex; gap: 10px; align-items: center; }
-  .linha input[type=text] { flex: 1; min-width: 0; height: 32px; border: 1px solid var(--janela-linha); border-radius: 5px; padding: 0 9px; font: 14px var(--corpo); background: #fff; color: var(--janela-ink); }
-  .bt { height: 32px; padding: 0 14px; border-radius: 5px; border: 1px solid #B9BDC7; background: #fff; color: var(--janela-ink); font: 14px var(--corpo); cursor: pointer; white-space: nowrap; }
-  .bt:hover { background: #F7F8FA; }
-  .bt.pri { background: #1F6FEB; border-color: #1F6FEB; color: #fff; font-weight: 600; }
-  .bt.pri:disabled { opacity: .55; cursor: progress; }
-  .bt:disabled { cursor: not-allowed; opacity: .6; }
-  .opcoes { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 4px 0 12px; flex-wrap: wrap; }
-  .opcoes label { display: flex; gap: 8px; align-items: center; font-size: 14.5px; cursor: pointer; }
-  .soltar { border: 2px dashed var(--janela-linha); border-radius: 6px; padding: 10px; text-align: center; font-size: 13.5px; color: var(--janela-suave); margin-top: 10px; transition: border-color .15s, background .15s; }
-  .soltar.sobre { border-color: #1F6FEB; background: #E8F0FE; color: var(--janela-ink); }
-  progress { width: 100%; height: 10px; accent-color: #1F6FEB; }
-  .status { font-size: 13.5px; color: var(--janela-suave); margin-top: 4px; }
-  .log { background: #fff; border: 1px solid var(--janela-linha); border-radius: 5px; height: 150px; overflow: auto; padding: 8px 10px; font: 12.5px/1.55 var(--mono); white-space: pre-wrap; color: #2B3140; }
+/* menu lateral */
+.id-nav{position:fixed;inset:0 auto 0 0;width:252px;padding:25px 14px 30px;display:flex;flex-direction:column;gap:5px;background:linear-gradient(165deg,#092c75,#071b46 67%,#071739);color:#fff;z-index:20;overflow:auto;box-shadow:8px 0 30px #04163a12;transition:transform .25s}
+.id-brand{display:flex;align-items:center;gap:11px;padding:0 10px 25px;border-bottom:1px solid #ffffff18;margin-bottom:22px;white-space:nowrap}
+.id-brand b{display:block;font-size:19px;letter-spacing:-.7px}
+.id-brand small{display:block;font-size:9px;letter-spacing:1.5px;color:#adc5ea;text-transform:uppercase}
+.id-crest{display:grid;place-items:center;width:38px;height:44px;flex:none;background:linear-gradient(135deg,#1b83ff,#84c4ff);border-radius:12px 12px 18px 18px;box-shadow:0 8px 23px #1670f244;font-size:20px;font-weight:850}
+.id-navlabel{font-size:10px;font-weight:750;color:#95b1dd;letter-spacing:1.4px;padding:0 13px;margin:0 0 12px;text-transform:uppercase}
+.id-navlabel+.id-navlabel,.id-link+.id-navlabel{margin-top:22px}
+.id-link{display:flex;align-items:center;gap:11px;width:100%;padding:12px 13px;border-radius:10px;color:#c0d1ec;text-decoration:none;font-size:12px;font-weight:600;min-height:43px}
+.id-link span{font-size:17px;width:20px;text-align:center;flex:none}
+.id-link:hover{background:#ffffff13;color:#fff}
+.id-link.active{background:linear-gradient(90deg,#2878e9,#1960ca);color:#fff;box-shadow:0 6px 20px #0056c538}
 
-  /* resultado */
-  .resultado { margin: 8px 0 48px; }
-  .resultado[hidden] { display: none; }
-  .resultado h3 { font: 700 22px/1.2 var(--display); margin: 0 0 6px; }
-  .resumo { display: flex; gap: 22px; flex-wrap: wrap; margin: 0 0 14px; color: var(--suave); font-size: 15px; }
-  .resumo b { color: var(--texto); font: 600 20px/1 var(--display); margin-right: 4px; }
-  .acoes { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-  .baixar { display: inline-flex; align-items: center; height: 42px; padding: 0 18px; border-radius: 6px; background: var(--ordem); color: #fff; font-weight: 600; text-decoration: none; border: 0; cursor: pointer; font-size: 15px; }
-  .copiar { height: 42px; padding: 0 16px; border-radius: 6px; border: 1.5px solid var(--ordem); background: none; color: var(--texto); font: 600 15px var(--corpo); cursor: pointer; }
-  pre.saida { margin: 0; background: #071226; border: 1px solid var(--linha); border-radius: 8px; padding: 16px; max-height: 460px; overflow: auto; font: 13px/1.6 var(--mono); color: #C9D6EE; white-space: pre-wrap; word-break: break-word; }
-  .como { color: var(--suave); font-size: 15px; max-width: 70ch; }
-  footer { border-top: 1px solid var(--linha); padding: 22px 0 36px; color: var(--suave); font-size: 14px; }
-  @media (max-width: 560px) { .linha { flex-wrap: wrap; } .linha .bt { width: 100%; } }
+/* área principal */
+.id-wrap{margin-left:252px;padding:0 36px 55px;min-height:100vh;max-width:1700px}
+.id-top{display:flex;align-items:center;gap:15px;min-height:81px;margin:0 -36px 22px;padding:14px 36px;background:var(--card);border-bottom:1px solid var(--line)}
+.id-top .id-name{flex:1;font-weight:750;font-size:16px}
+.id-top .id-name small{display:block;font-size:10px;font-weight:400;color:var(--slate);margin-top:3px}
+.id-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--slate);cursor:pointer;text-decoration:none;font-size:15px}
+.id-icon:hover{background:var(--soft);color:var(--blue)}
+.id-menu{display:none}
+.id-banner{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--blue-soft);border:1px solid #78a4e43d;border-radius:11px;padding:11px 14px;color:var(--blue);font-size:11px;margin-bottom:22px}
+.id-banner b{font-size:10px;letter-spacing:.6px}
+.id-banner span{flex:1;min-width:160px}
+.id-hero{position:relative;background:linear-gradient(104deg,#082762,#0f4aaa 68%,#176ce2);border-radius:20px;padding:26px 30px;color:#fff;margin-bottom:24px;overflow:hidden;box-shadow:0 12px 30px #153e9420}
+.id-hero:after{content:"";position:absolute;right:-30px;top:-160px;width:350px;height:350px;border:1px solid #ffffff2b;border-radius:50%;box-shadow:0 0 0 38px #ffffff09,0 0 0 82px #ffffff08,0 0 0 137px #ffffff05;pointer-events:none}
+.id-hero small{font-size:10px;letter-spacing:1.3px;color:#bad6ff;font-weight:750;text-transform:uppercase}
+.id-hero h2{font-size:23px;margin:8px 0 5px;position:relative;z-index:1}
+.id-hero p{font-size:12px;color:#d3e3f9;margin:0;max-width:78ch;position:relative;z-index:1}
+.id-title{font-size:28px;letter-spacing:-1px;margin:0 0 8px}
+.id-sub{font-size:12px;color:var(--slate);margin:0 0 24px}
+
+/* blocos */
+.id-card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);animation:idEnter .3s both}
+.id-card>h2{display:flex;align-items:center;gap:10px;font-size:16px;padding:20px 23px 0;margin:0 0 16px}
+.id-card>h2 small{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.4px;color:var(--slate);background:var(--soft);border-radius:99px;padding:5px 9px;text-transform:uppercase}
+.id-body{padding:0 23px 23px}
+.id-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:0 0 18px}
+.id-kpi{position:relative;border-radius:17px;padding:20px;box-shadow:var(--shadow);overflow:hidden;background:linear-gradient(155deg,var(--card),var(--paper));border:1px solid var(--line)}
+.id-kpi:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#2860b5,#3e91f8 65%,#a6d8ff)}
+.id-kpi span{display:block;font-size:11px;color:var(--slate)}
+.id-kpi b{display:block;font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-.6px;margin-top:8px}
+.field{display:flex;flex-direction:column;gap:7px;font-size:11px;font-weight:650;color:var(--slate);margin-bottom:14px}
+input[type=text],input:not([type]),input[type=search]{width:100%;min-height:42px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--ink)}
+input[readonly]{background:var(--soft)}
+.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:11px;padding:10px 16px;border:1px solid var(--blue-dark);background:#135fea;color:#fff;font-size:12px;font-weight:650;box-shadow:0 5px 15px #1763e718;cursor:pointer;text-decoration:none;min-height:40px;transition:background .18s,transform .18s}
+.button:hover{transform:translateY(-1px);background:#124ec0}
+.button:disabled{opacity:.55;cursor:progress;transform:none}
+.button.ghost{background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:none}
+.button.ghost:hover{background:var(--soft)}
+.button.wide{width:100%}
+.badge{display:inline-block;border-radius:99px;padding:5px 10px;font-size:11px;font-weight:700}
+.badge.ok{background:var(--green-soft);color:var(--green)}
+.badge.alerta{background:var(--amber-soft);color:var(--amber)}
+.id-log{background:var(--code);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:12px/1.6 ui-monospace,Consolas,monospace;color:var(--slate);overflow:auto;white-space:pre-wrap}
+.id-foot{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);color:var(--slate);font-size:12px}
+@keyframes idEnter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:1180px){.id-wrap{padding:0 25px 45px}.id-top{margin-left:-25px;margin-right:-25px;padding-left:25px;padding-right:25px}}
+@media(max-width:700px){.id-wrap{margin-left:0;padding:0 16px 40px}.id-top{margin:0 -16px 18px;padding:12px 16px;min-height:65px}.id-menu{display:grid}.id-nav{transform:translateX(-100%);visibility:hidden}.id-menu-open .id-nav{transform:none;visibility:visible;box-shadow:0 0 0 100vw #07193380}.id-kpis{grid-template-columns:1fr}.id-title{font-size:23px}.id-hero{padding:22px}}
+
+/* desta página */
+.id-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:1100px){.id-grid{grid-template-columns:1fr}}
+.grupo{border:1px solid var(--line);border-radius:14px;margin:0 0 14px;padding:14px 16px 16px;background:var(--paper)}
+.grupo legend{font-size:11px;font-weight:750;letter-spacing:.4px;color:var(--slate);padding:0 6px;text-transform:uppercase}
+.linha{display:flex;gap:10px;align-items:center}
+.linha input{flex:1;min-width:0}
+.soltar{border:2px dashed var(--line);border-radius:12px;padding:12px;text-align:center;font-size:12px;color:var(--slate);margin-top:12px;transition:border-color .15s,background .15s}
+.soltar .button{min-height:32px;padding:6px 12px;margin-left:6px}
+.soltar.sobre{border-color:var(--blue);background:var(--blue-soft);color:var(--ink)}
+.opcoes{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:2px 0 14px;flex-wrap:wrap}
+.opcoes label{display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:600;cursor:pointer}
+.opcoes input{accent-color:#135fea;width:16px;height:16px}
+progress{width:100%;height:10px;border:0;border-radius:20px;overflow:hidden;background:var(--blue-soft);accent-color:#135fea}
+progress::-webkit-progress-bar{background:var(--blue-soft);border-radius:20px}
+progress::-webkit-progress-value{background:linear-gradient(90deg,#20478b,#6ea9ff);border-radius:20px}
+progress::-moz-progress-bar{background:linear-gradient(90deg,#20478b,#6ea9ff);border-radius:20px}
+.status{font-size:12px;color:var(--slate);margin-top:8px}
+.log{height:150px}
+.resumo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.resumo span{position:relative;border-radius:14px;padding:14px 16px;background:linear-gradient(155deg,var(--card),var(--paper));border:1px solid var(--line);font-size:11px;color:var(--slate);overflow:hidden}
+.resumo span:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#2860b5,#3e91f8 65%,#a6d8ff)}
+.resumo b{display:block;font-size:24px;font-weight:800;color:var(--ink);letter-spacing:-.5px}
+.acoes{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+pre.saida{margin:0;max-height:460px;font-size:12px;color:var(--ink);word-break:break-word}
+.passos{margin:0;padding-left:20px;color:var(--slate);font-size:12.5px;display:grid;gap:8px}
+.passos b{color:var(--ink)}
+@media(max-width:560px){.linha{flex-wrap:wrap}.linha .button{width:100%}.resumo{grid-template-columns:1fr}}
 </style>
 </head>
-<body>
-<header class="container">
-  <a class="volta" href="https://github.com/jjlosmak/Extractor_MAC">Voltar ao repositório</a>
-  <h1>PDF Extractor, direto no navegador</h1>
-  <p class="lead">A mesma ideia do app para Mac: escolha vários PDFs, clique em executar e receba um único arquivo de texto com o conteúdo de todos, separado por arquivo e sem os cabeçalhos e rodapés repetidos.</p>
-  <p class="privado">Os PDFs são lidos no seu navegador. Nenhum arquivo é enviado para lugar nenhum.</p>
-</header>
-
-<main class="container">
-  <div class="janela" role="region" aria-label="Extrator de Texto de PDFs">
-    <div class="barra" aria-hidden="true"><i></i><i></i><i></i><span>PDF Extractor</span></div>
-    <div class="app">
-      <h2>Extrator de Texto de PDFs</h2>
-
-      <fieldset>
-        <legend>1. Pasta de entrada</legend>
-        <div class="linha">
-          <input type="text" id="origem" readonly placeholder="Nenhum PDF selecionado" aria-label="PDFs selecionados">
-          <button class="bt" id="btPasta" type="button">Selecionar pasta</button>
-          <button class="bt" id="btArquivos" type="button">Escolher PDFs</button>
-        </div>
-        <div class="soltar" id="soltar">Ou arraste PDFs para cá. Não tem nenhum à mão? <button class="bt" id="btExemplos" type="button" style="height:28px;margin-left:6px">Usar PDFs de exemplo</button></div>
-        <input type="file" id="inPasta" webkitdirectory multiple hidden>
-        <input type="file" id="inArquivos" accept="application/pdf,.pdf" multiple hidden>
-      </fieldset>
-
-      <fieldset>
-        <legend>2. Arquivo de saída</legend>
-        <div class="linha"><input type="text" id="saida" value="output_extracted.txt" aria-label="Nome do arquivo de saída"></div>
-      </fieldset>
-
-      <div class="opcoes">
-        <label><input type="checkbox" id="dedup" checked> Remover cabeçalhos/rodapés repetidos</label>
-        <button class="bt pri" id="executar" type="button" disabled>Executar extração</button>
-      </div>
-
-      <fieldset>
-        <legend>Progresso</legend>
-        <progress id="barra" value="0" max="1"></progress>
-        <div class="status" id="status">Selecione uma pasta com PDFs para começar.</div>
-      </fieldset>
-
-      <fieldset style="margin:0">
-        <legend>Log</legend>
-        <div class="log" id="log" aria-live="polite"></div>
-      </fieldset>
-    </div>
+<body data-theme="light">
+<nav class="id-nav" aria-label="Menu principal">
+  <div class="id-brand"><span class="id-crest">E</span><div><b>Exemplo</b><small>PDF Extractor</small></div></div>
+  <div class="id-navlabel">Ferramenta</div>
+  <a class="id-link active" href="#t-app"><span>▤</span>Extrair texto</a>
+  <a class="id-link" href="#t-res"><span>✓</span>Resultado</a>
+  <a class="id-link" href="#t-como"><span>ⓘ</span>Como funciona</a>
+  <div class="id-navlabel">Projeto</div>
+  <a class="id-link" href="https://github.com/jjlosmak/Extractor_MAC"><span>↗</span>Ver o código</a>
+  <a class="id-link" href="https://jjlosmak.github.io"><span>←</span>Voltar ao portfólio</a>
+</nav>
+<div class="id-wrap">
+  <header class="id-top">
+    <button class="id-icon id-menu" id="idMenu" type="button" aria-label="Abrir menu">☰</button>
+    <div class="id-name">PDF Extractor<small>Versão para navegador</small></div>
+    <button class="id-icon" id="idTema" type="button" aria-label="Alternar tema">☾</button>
+  </header>
+  <div class="id-banner" role="note"><b>DEMONSTRAÇÃO · ARQUIVOS NO SEU COMPUTADOR</b><span>Os PDFs são lidos no seu navegador. Nenhum arquivo é enviado para lugar nenhum.</span></div>
+  <div class="id-hero">
+    <small>Ferramenta da editora</small>
+    <h2>Vários PDFs, um único arquivo de texto.</h2>
+    <p>A mesma ideia do app para Mac: escolha vários PDFs, clique em executar e receba um arquivo de texto com o conteúdo de todos, separado por arquivo e sem os cabeçalhos e rodapés repetidos.</p>
   </div>
+  <h1 class="id-title">Extrator de texto de PDFs</h1>
+  <p class="id-sub">Não tem nenhum PDF à mão? Use os PDFs de exemplo, todos fictícios.</p>
 
-  <section class="resultado" id="resultado" hidden aria-labelledby="t-res">
-    <h3 id="t-res">Extração concluída</h3>
-    <div class="resumo" id="resumo"></div>
-    <div class="acoes">
-      <a class="baixar" id="baixar" download>Baixar o .txt</a>
-      <button class="copiar" id="copiar" type="button">Copiar texto</button>
+  <main class="id-grid">
+    <section class="id-card" aria-labelledby="t-app">
+      <h2 id="t-app">Extrair texto <small>passo a passo</small></h2>
+      <div class="id-body">
+        <fieldset class="grupo">
+          <legend>1. Pasta de entrada</legend>
+          <div class="linha">
+            <input type="text" id="origem" readonly placeholder="Nenhum PDF selecionado" aria-label="PDFs selecionados">
+            <button class="button ghost" id="btPasta" type="button">Selecionar pasta</button>
+            <button class="button ghost" id="btArquivos" type="button">Escolher PDFs</button>
+          </div>
+          <div class="soltar" id="soltar">Ou arraste PDFs para cá. <button class="button" id="btExemplos" type="button">Usar PDFs de exemplo</button></div>
+          <input type="file" id="inPasta" webkitdirectory multiple hidden>
+          <input type="file" id="inArquivos" accept="application/pdf,.pdf" multiple hidden>
+        </fieldset>
+        <fieldset class="grupo">
+          <legend>2. Arquivo de saída</legend>
+          <div class="linha"><input type="text" id="saida" value="output_extracted.txt" aria-label="Nome do arquivo de saída"></div>
+        </fieldset>
+        <div class="opcoes">
+          <label><input type="checkbox" id="dedup" checked> Remover cabeçalhos e rodapés repetidos</label>
+          <button class="button" id="executar" type="button" disabled>Executar extração</button>
+        </div>
+        <fieldset class="grupo">
+          <legend>Progresso</legend>
+          <progress id="barra" value="0" max="1"></progress>
+          <div class="status" id="status">Selecione uma pasta com PDFs para começar.</div>
+        </fieldset>
+        <fieldset class="grupo" style="margin:0">
+          <legend>Log</legend>
+          <div class="id-log log" id="log" aria-live="polite"></div>
+        </fieldset>
+      </div>
+    </section>
+
+    <div class="id-col" style="display:grid;gap:18px">
+      <section class="id-card resultado" id="resultado" hidden aria-labelledby="t-res">
+        <h2 id="t-res">Extração concluída</h2>
+        <div class="id-body">
+          <div class="resumo" id="resumo"></div>
+          <div class="acoes">
+            <a class="button baixar" id="baixar" download>Baixar o .txt</a>
+            <button class="button ghost copiar" id="copiar" type="button">Copiar texto</button>
+          </div>
+          <pre class="id-log saida" id="previa"></pre>
+        </div>
+      </section>
+      <section class="id-card" aria-labelledby="t-como">
+        <h2 id="t-como">Como funciona</h2>
+        <div class="id-body">
+          <ol class="passos">
+            <li><b>Lê página por página</b> e monta as linhas na ordem em que aparecem no PDF.</li>
+            <li><b>Tira o que se repete</b>: linhas que aparecem 3 vezes ou mais, como cabeçalhos e rodapés.</li>
+            <li><b>Junta tudo num relatório</b>, com um bloco por arquivo e o total de PDFs no topo.</li>
+          </ol>
+          <p class="id-sub" style="margin:14px 0 0">O app original é em Python, com pdfplumber e Tkinter, e o GitHub Actions gera o aplicativo para Mac sozinho. Esta página refaz a mesma lógica em JavaScript com o PDF.js.</p>
+        </div>
+      </section>
     </div>
-    <pre class="saida" id="previa"></pre>
-  </section>
+  </main>
 
-  <p class="como">O app original é em Python, com pdfplumber e Tkinter, e o GitHub Actions gera o aplicativo para Mac sozinho. Esta página refaz a mesma lógica em JavaScript com o PDF.js: as mesmas regras de limpeza, o mesmo formato de relatório e o mesmo resumo no final.</p>
-</main>
+  <footer class="id-foot">
+    Código em <a href="https://github.com/jjlosmak/Extractor_MAC">github.com/jjlosmak/Extractor_MAC</a>. Feito por <a href="https://jjlosmak.github.io">Jerônimo Leite</a>.
+  </footer>
+</div>
+<script>
+(function(){var k='projetos-demo-tema',b=document.body,t=document.getElementById('idTema');
+try{var s=localStorage.getItem(k);if(s)b.dataset.theme=s}catch(e){}
+function ic(){t.textContent=b.dataset.theme==='dark'?'☀':'☾'}ic();
+t.onclick=function(){b.dataset.theme=b.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem(k,b.dataset.theme)}catch(e){}ic()};
+document.getElementById('idMenu').onclick=function(){b.classList.toggle('id-menu-open')};
+var links=[].slice.call(document.querySelectorAll('.id-nav a[href^="#"]'));
+links.forEach(function(a){a.addEventListener('click',function(){b.classList.remove('id-menu-open')})});
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)links.forEach(function(l){l.classList.toggle('active',l.getAttribute('href')==='#'+e.target.id)})})},{rootMargin:'-35% 0px -60% 0px'});
+links.forEach(function(l){var s=document.querySelector(l.getAttribute('href'));if(s)io.observe(s)})}})();
 
-<footer class="container">
-  Código em <a href="https://github.com/jjlosmak/Extractor_MAC">github.com/jjlosmak/Extractor_MAC</a>. Feito por <a href="https://jjlosmak.github.io">Jerônimo Leite</a>.
-</footer>
-
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
